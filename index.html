@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>С нашей годовщиной! 💜</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      min-height: 100vh; display: flex; justify-content: center; align-items: center;
+      background: linear-gradient(135deg, #f3e8ff 0%, #d8b4fe 50%, #c084fc 100%);
+      padding: 20px; color: #3b0764; overflow: hidden; position: relative;
+    }
+    .glow {
+      position: fixed; border-radius: 50%; filter: blur(70px); z-index: 0; pointer-events: none;
+      animation: pulse 8s infinite alternate ease-in-out;
+    }
+    .g1 { width: 320px; height: 320px; background: rgba(255,255,255,0.55); top: -60px; left: -60px; }
+    .g2 { width: 380px; height: 380px; background: rgba(168,85,247,0.45); bottom: -80px; right: -80px; animation-delay: 2s; }
+    @keyframes pulse { 100% { transform: scale(1.15) translate(15px, -15px); } }
+    .particle {
+      position: fixed; bottom: -40px; user-select: none; pointer-events: none; z-index: 1;
+      animation: floatUp linear forwards;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      20% { opacity: 0.45; }
+      80% { opacity: 0.35; }
+      100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.6); border-radius: 24px; padding: 32px 24px;
+      width: 100%; max-width: 420px; box-shadow: 0 20px 40px rgba(107, 33, 168, 0.18);
+      text-align: center; position: relative; z-index: 20;
+    }
+    .photo { width: 100%; height: 220px; object-fit: cover; border-radius: 16px; margin-bottom: 20px; }
+    h1 { font-size: 24px; font-weight: 800; margin-bottom: 12px; color: #581c87; }
+    p { font-size: 16px; line-height: 1.5; color: #6b21a8; margin-bottom: 24px; }
+    .progress { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #9333ea; margin-bottom: 8px; }
+    input {
+      width: 100%; padding: 14px; border: 2px solid #e9d5ff; border-radius: 14px;
+      font-size: 16px; color: #3b0764; outline: none; margin-bottom: 16px; text-align: center;
+    }
+    input:focus { border-color: #9333ea; }
+    .btn {
+      width: 100%; padding: 14px; background: linear-gradient(135deg, #a855f7, #7e22ce);
+      color: #fff; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .btn:active { transform: scale(0.97); }
+    .hint { color: #e11d48; font-size: 14px; margin-top: 12px; min-height: 20px; font-weight: 600; }
+    .music-btn {
+      position: fixed; top: 16px; right: 16px; background: rgba(255,255,255,0.9);
+      border: none; border-radius: 50px; padding: 10px 16px; font-size: 14px;
+      font-weight: 700; color: #6b21a8; cursor: pointer; z-index: 30;
+    }
+    .hidden { display: none; }
+    .shake { animation: shake 0.3s; }
+    @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+    .confetti { position: fixed; top: -30px; font-size: 26px; pointer-events: none; z-index: 999; animation: fall linear forwards; }
+    @keyframes fall { to { transform: translateY(105vh) rotate(360deg); } }
+  </style>
+</head>
+
+<body>
+  <div class="glow g1"></div>
+  <div class="glow g2"></div>
+  <button type="button" class="music-btn" id="musicBtn">🎵 Включить музыку</button>
+  <audio id="bgMusic" loop><source src="song.m4a" type="audio/mp4"></audio>
+
+  <div class="card" id="card">
+    <div id="startScreen">
+      <img src="start.jpg" class="photo" onerror="this.style.display='none'">
+      <h1>С нашей годовщиной, айгюль! 💜</h1>
+      <p>Тут несколько вопросиков. Ответь на них, и ты узнаешь, где тебя ждет подарок!</p>
+      <button type="button" class="btn" id="startBtn">Начать приключение</button>
+    </div>
+
+    <div id="quizScreen" class="hidden">
+      <div class="progress" id="progressText">Вопрос 1 из 3</div>
+      <img id="questionPhoto" src="" class="photo" onerror="this.style.display='none'">
+      <h1 id="questionText"></h1>
+      <input type="text" id="answerInput" placeholder="Впиши ответ сюда..." autocomplete="off">
+      <button type="button" class="btn" id="answerBtn">Ответить</button>
+      <div class="hint" id="hintText"></div>
+    </div>
+
+    <div id="finalScreen" class="hidden">
+      <img src="final.jpg" class="photo" onerror="this.style.display='none'">
+      <h1>Респект, ты справилась! 🎉</h1>
+      <p>Твой подарок уже ждет тебя, отправляйся на его поиски))<br><br>
+      <strong>В красной тумбе у входа💜</strong></p>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      { text: "Как зовут самого лучшего парня на свете?", answers: ["саша", "александр", "сашенька", "саня"], hint: "Подсказка: какая нафиг подсказка, одурела", photo: "photo1.jpg" },
+      { text: "Дата, когда мы начали встречаться", answers: ["01.12.23", "01.12.2023", "1 декабря 2023 года", "1 декабря 23 года"], hint: "АЛО ПОЗОР НЕ ЗНАТЬ", photo: "photo2.jpg" },
+      { text: "Мое любимое аниме", answers: ["ван пис", "one piece", "вп"], hint: "У меня с ним кружка есть", photo: "photo3.jpg" },
+      { text: "Моя любимая игра", answers: ["айзек", "isaac", "tboi"], hint: "У меня с ней кружка есть, ХАХ", photo: "photo4.jpg" },
+      { text: "Мой любимый цвет", answers: ["фиолетовый", "фиол", "purple"], hint: "Это НАШ любимый цвет", photo: "photo5.jpg" },
+      { text: "Какая песня сейчас играет?", answers: ["яблоки в карамели"], hint: "Нет, неверно", photo: "photo6.jpg" },
+    ];
+
+    function spawnParticle(isConfetti) {
+      const icons = isConfetti ? ['💜', '🎉', '✨', '💖', '🌸'] : ['💜', '✨', '🤍', '🌸', '💫'];
+      const el = document.createElement('div');
+      el.className = isConfetti ? 'confetti' : 'particle';
+      el.textContent = icons[Math.floor(Math.random() * icons.length)];
+      el.style.left = Math.random() * 100 + 'vw';
+      const dur = isConfetti ? (Math.random() * 2 + 2) : (Math.random() * 6 + 7);
+      el.style.animationDuration = dur + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), dur * 1000);
+    }
+    setInterval(() => spawnParticle(false), 850);
+
+    let step = 0;
+    const music = document.getElementById('bgMusic');
+    const musicBtn = document.getElementById('musicBtn');
+
+    musicBtn.onclick = () => {
+      if (music.paused) { music.play(); musicBtn.textContent = "⏸ Пауза"; }
+      else { music.pause(); musicBtn.textContent = "🎵 Включить музыку"; }
+    };
+
+    document.getElementById('startBtn').onclick = () => {
+      music.play().then(() => musicBtn.textContent = "⏸ Пауза").catch(() => {});
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('quizScreen').classList.remove('hidden');
+      showQuestion();
+    };
+
+    function showQuestion() {
+      const q = questions[step];
+      const img = document.getElementById('questionPhoto');
+      document.getElementById('progressText').textContent = `Вопрос ${step + 1} из ${questions.length}`;
+      document.getElementById('questionText').textContent = q.text;
+      img.style.display = 'block'; img.src = q.photo;
+      document.getElementById('answerInput').value = "";
+      document.getElementById('hintText').textContent = "";
+    }
+
+    function checkAnswer() {
+      const val = document.getElementById('answerInput').value.trim().toLowerCase();
+      if (questions[step].answers.includes(val)) {
+        step++;
+        if (step < questions.length) showQuestion();
+        else {
+          document.getElementById('quizScreen').classList.add('hidden');
+          document.getElementById('finalScreen').classList.remove('hidden');
+          for (let i = 0; i < 45; i++) setTimeout(() => spawnParticle(true), i * 30);
+        }
+      } else {
+        document.getElementById('hintText').textContent = questions[step].hint;
+        const card = document.getElementById('card');
+        card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+      }
+    }
+
+    document.getElementById('answerBtn').onclick = checkAnswer;
+    document.getElementById('answerInput').onkeypress = (e) => { if (e.key === 'Enter') checkAnswer(); };
+  </script>
+</body>
+</html>
